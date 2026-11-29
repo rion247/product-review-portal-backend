@@ -4,13 +4,13 @@ import jwt, {
   type SignOptions,
 } from 'jsonwebtoken';
 
-export type TUserInformationForJWT = {
+export type TAccountInformationForJWT = {
   email: string;
   role: string;
 };
 
 const tokenGenerator = (
-  userData: TUserInformationForJWT,
+  userData: TAccountInformationForJWT,
   secret: Secret,
   expiresIn: NonNullable<SignOptions['expiresIn']>,
 ) => {

@@ -39,17 +39,17 @@ const auth = (...requiredRoles: UserRole[]) => {
 
     const { email, role, iat } = decoded;
 
-    const userData = await prisma.account.findUnique({
+    const accountData = await prisma.account.findUnique({
       where: {
         email,
       },
     });
 
-    if (!userData) {
+    if (!accountData) {
       throw new APIError(StatusCodes.NOT_FOUND, 'Sorry! User not found!!!');
     }
 
-    const userStatus = userData?.status;
+    const userStatus = accountData?.status;
 
     if (userStatus === UserStatus.BLOCKED) {
       throw new APIError(
@@ -59,9 +59,9 @@ const auth = (...requiredRoles: UserRole[]) => {
     }
 
     if (
-      userData?.passwordChangedAt &&
+      accountData?.passwordChangedAt &&
       isTokenIssuedBeforePasswordChange(
-        userData?.passwordChangedAt,
+        accountData?.passwordChangedAt,
         iat as number,
       )
     ) {

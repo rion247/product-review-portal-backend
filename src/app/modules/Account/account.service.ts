@@ -1,7 +1,12 @@
 import { UserRole, UserStatus } from '@prisma/client';
-import type { JwtPayload } from 'jsonwebtoken';
+import type { JwtPayload, Secret, SignOptions } from 'jsonwebtoken';
+import {
+  JwtHelpers,
+  type TAccountInformationForJWT,
+} from '../../../helpers/jwtHelper';
 import prisma from '../../../shared/prisma';
 import { sendImageToCloudinary } from '../../../utils/sendImageToCloudinary';
+import config from '../../config';
 import type { TFile } from '../../interfaces/file';
 import type { TAdminPayload } from '../Admin/admin.interface';
 import type { TUserPayload } from '../User/user.interface';
@@ -80,7 +85,24 @@ const createUserInToDB = async (
       data: { ...userData },
     });
 
-    return createUser;
+    const accountInformationforJWT: TAccountInformationForJWT = {
+      email: createAccount?.email,
+      role: createAccount?.role,
+    };
+
+    const accessToken = JwtHelpers.tokenGenerator(
+      accountInformationforJWT,
+      config.jwt_access_secret as Secret,
+      config.jwt_access_expires_in as NonNullable<SignOptions['expiresIn']>,
+    );
+
+    const refreshToken = JwtHelpers.tokenGenerator(
+      accountInformationforJWT,
+      config.jwt_refresh_secret as Secret,
+      config.jwt_refresh_expires_in as NonNullable<SignOptions['expiresIn']>,
+    );
+
+    return { accessToken, refreshToken, createUser };
   });
 
   return result;
