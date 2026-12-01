@@ -11,7 +11,6 @@ import type { TFile } from '../../interfaces/file';
 import type { TAdminPayload } from '../Admin/admin.interface';
 import type { TUserPayload } from '../User/user.interface';
 import { passwordHashed } from './../Auth/auth.utils';
-import type { TAccountUpdatePayload } from './account.interface';
 
 const createAdminInToDB = async (
   file: TFile,
@@ -172,67 +171,9 @@ const getMeFromDB = async (userInfo: JwtPayload) => {
   return result;
 };
 
-const updateProfileInToDB = async (
-  userInfo: JwtPayload,
-  file: TFile,
-  payload: TAccountUpdatePayload,
-) => {
-  const accountData = await prisma.account.findUniqueOrThrow({
-    where: {
-      email: userInfo?.email,
-      status: UserStatus.ACTIVE,
-    },
-  });
-
-  if (file) {
-    const path = file?.path;
-
-    const imageName = `${accountData?.id}`;
-
-    const { secure_url } = await sendImageToCloudinary(imageName, path);
-
-    payload.profilePhoto = secure_url as string;
-  }
-
-  let result;
-
-  if (accountData?.role === UserRole.ADMIN) {
-    const adminData = await prisma.admin.findUniqueOrThrow({
-      where: {
-        email: accountData?.email,
-        isDeleted: false,
-      },
-    });
-
-    result = await prisma.admin.update({
-      where: {
-        email: adminData?.email,
-      },
-      data: { ...payload },
-    });
-  }
-
-  if (accountData?.role === UserRole.USER) {
-    const userData = await prisma.user.findUniqueOrThrow({
-      where: {
-        email: accountData?.email,
-        isDeleted: false,
-      },
-    });
-
-    result = await prisma.user.update({
-      where: {
-        email: userData?.email,
-      },
-      data: { ...payload },
-    });
-  }
-};
-
 export const AccountService = {
   createAdminInToDB,
   createUserInToDB,
   changeUserStatusInToDB,
   getMeFromDB,
-  updateProfileInToDB,
 };

@@ -14,3 +14,10 @@ export type TAdminPayload = {
   contactNumber: string;
   profilePhoto?: string;
 };
+
+export type IAdminFilterRequest = {
+  searchTerm?: string | undefined;
+  email?: string | undefined;
+  gender?: string | undefined;
+  contactNumber?: string | undefined;
+};

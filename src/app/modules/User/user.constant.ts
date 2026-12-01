@@ -1,3 +1,12 @@
-import type { TGender } from './user.interface';
+import type { Gender } from '@prisma/client';
 
-export const genderArray: TGender[] = ['MALE', 'FEMALE'];
+export const genderArray: Gender[] = ['MALE', 'FEMALE'];
+
+export const userFilterAbleFields = [
+  'searchTerm',
+  'gender',
+  'contactNumber',
+  'email',
+];
+
+export const userSearchAbleFields = ['gender', 'email'];

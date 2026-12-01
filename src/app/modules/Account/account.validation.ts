@@ -10,17 +10,19 @@ const accountValidationSchemaForChangeStatus = z.object({
   }),
 });
 
-const userNameValidationSchemaForUpdateProfile = z.object({
-  firstName: z
-    .string('First Name must be a string')
-    .nonempty('First Name is required')
-    .optional(),
-  middleName: z.string('Middle Name must be a string').optional(),
-  lastName: z
-    .string('Last Name must be a string')
-    .nonempty('Last Name is required')
-    .optional(),
-});
+const userNameValidationSchemaForUpdateProfile = z
+  .object({
+    firstName: z
+      .string('First Name must be a string')
+      .nonempty('First Name is required')
+      .optional(),
+    middleName: z.string('Middle Name must be a string').optional(),
+    lastName: z
+      .string('Last Name must be a string')
+      .nonempty('Last Name is required')
+      .optional(),
+  })
+  .optional();
 
 const accountValidationSchemaForUpdateProfile = z
   .object({

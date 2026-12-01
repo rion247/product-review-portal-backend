@@ -38,7 +38,7 @@ const authValidationSchemaforForgetPassword = z.object({
 
 const authValidationSchemaforResetPassword = z.object({
   body: z.object({
-    email: z.string('Email must be a string').nonempty('Email is required'),
+    id: z.string('ID must be a string').nonempty('ID is required'),
     password: z
       .string('Password must be a string')
       .nonempty('Password is required'),

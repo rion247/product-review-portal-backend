@@ -29,9 +29,9 @@ const login = catchAsync(async (req: Request, res: Response) => {
 const refreshToken = catchAsync(async (req: Request, res: Response) => {
   const { refreshToken } = req.cookies;
 
-  console.log('COOKIE:', req.cookies);
-  console.log('AUTHORIZATION:', req.headers.authorization);
-  console.log('BODY:', req.body);
+  // console.log('COOKIE:', req.cookies);
+  // console.log('AUTHORIZATION:', req.headers.authorization);
+  // console.log('BODY:', req.body);
 
   const result = await AuthService.refreshTokenFromDB(refreshToken);
 
@@ -63,13 +63,9 @@ const changePassword = catchAsync(async (req: Request, res: Response) => {
 });
 
 const forgetPassword = catchAsync(async (req: Request, res: Response) => {
-  const accountInformation = req.user;
-  const passwordData = req.body;
+  const { email } = req.body;
 
-  const result = await AuthService.changePasswordInToDB(
-    accountInformation,
-    passwordData,
-  );
+  const result = await AuthService.generateForgetPasswordLink(email);
 
   sendResponse(res, {
     statusCode: StatusCodes.OK,
@@ -80,9 +76,8 @@ const forgetPassword = catchAsync(async (req: Request, res: Response) => {
 });
 
 const resetPassword = catchAsync(async (req: Request, res: Response) => {
-  const token = req.headers.authorization;
-
   const payload = req.body;
+  const token = req.headers.authorization;
 
   const result = await AuthService.resetPasswordInToDB(
     payload,

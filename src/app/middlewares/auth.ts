@@ -72,7 +72,10 @@ const auth = (...requiredRoles: UserRole[]) => {
     }
 
     if (requiredRoles && !requiredRoles.includes(role)) {
-      (StatusCodes.UNAUTHORIZED, 'Sorry! You are not authorized!!!');
+      throw new APIError(
+        StatusCodes.UNAUTHORIZED,
+        'Sorry! You are not authorized!!!',
+      );
     }
 
     req.user = decoded as JwtPayload;

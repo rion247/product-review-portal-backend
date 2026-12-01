@@ -14,7 +14,7 @@ router.post(
 );
 
 router.post(
-  '/refresh-tokken',
+  '/refresh-token',
   validateRequest(AuthValidationSchemas.authValidationSchemaforRefreshToken),
   AuthController.refreshToken,
 );

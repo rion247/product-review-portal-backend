@@ -72,29 +72,9 @@ const getMe = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const updateProfile = catchAsync(async (req: Request, res: Response) => {
-  const user = req.user;
-
-  const file = req.file;
-
-  const result = await AccountService.updateProfileInToDB(
-    user,
-    file as TFile,
-    req.body,
-  );
-
-  sendResponse(res, {
-    statusCode: StatusCodes.OK,
-    success: true,
-    message: 'Profile updated successfully',
-    data: result,
-  });
-});
-
 export const AccountController = {
   createAdmin,
   createUser,
   changeUserStatus,
   getMe,
-  updateProfile,
 };
