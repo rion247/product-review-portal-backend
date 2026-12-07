@@ -103,6 +103,7 @@ model Category {
   id        String   @id @default(uuid())
   adminId   String
   name      String   @unique
+  isDeleted Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -131,6 +132,7 @@ model Review {
   moderationReason String?
   categoryId       String
   email            String
+  isDeleted        Boolean      @default(false)
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
@@ -151,8 +153,9 @@ model Payment {
   reviewId      String
   userId        String
   amount        Float
-  transactionId String        @unique
+  transactionId String       @unique @default(uuid())
   paymentStatus PaymentStatus @default(UNPAID)
+  paymentGatewayData Json?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 

@@ -1,7 +1,9 @@
 import { Prisma, type Category } from '@prisma/client';
+import { StatusCodes } from 'http-status-codes';
 import type { JwtPayload } from 'jsonwebtoken';
 import { PaginationHelper } from '../../../helpers/paginationHelper';
 import prisma from '../../../shared/prisma';
+import APIError from '../../errors/APIError';
 import type { IPaginationOptions } from '../../interfaces/pagination';
 import { categorySearchAbleFields } from './category.constant';
 import type { ICategoryFilterRequest } from './category.interface';
@@ -10,6 +12,17 @@ const createCategoryInToDB = async (
   accountInfo: JwtPayload,
   payload: Category,
 ) => {
+  const isCategoryExist = await prisma.category.findFirst({
+    where: { name: payload?.name, isDeleted: false },
+  });
+
+  if (isCategoryExist) {
+    throw new APIError(
+      StatusCodes.BAD_REQUEST,
+      'Sorry! Category already exist!!!',
+    );
+  }
+
   const adminData = await prisma.admin.findUniqueOrThrow({
     where: {
       email: accountInfo?.email,
@@ -23,6 +36,7 @@ const createCategoryInToDB = async (
   const modifiedDataForBackEnd = {
     adminId: adminData?.id,
     name: payload?.name,
+    isDeleted: false,
   };
 
   const result = await prisma.category.create({
@@ -65,6 +79,10 @@ const getAllCategoryFromDB = async (
     });
   }
 
+  andConditions.push({
+    isDeleted: false,
+  });
+
   const whereCondition: Prisma.CategoryWhereInput =
     andConditions.length > 0 ? { AND: andConditions } : {};
 
@@ -105,6 +123,7 @@ const getSingleCategoryByIdFromDB = async (
   const result = await prisma.category.findUniqueOrThrow({
     where: {
       id,
+      isDeleted: false,
     },
     include: {
       admin: true,
@@ -114,20 +133,25 @@ const getSingleCategoryByIdFromDB = async (
   return result;
 };
 
-const deleteCategoryFromDB = async (id: string): Promise<Category | null> => {
+const softDeleteCategoryFromDB = async (
+  id: string,
+): Promise<Category | null> => {
   const isCategoryExist = await prisma.category.findUniqueOrThrow({
     where: {
       id,
     },
   });
 
-  const result = await prisma.category.delete({
+  const deleteCategory = await prisma.category.update({
     where: {
       id: isCategoryExist?.id,
     },
+    data: {
+      isDeleted: true,
+    },
   });
 
-  return result;
+  return deleteCategory;
 };
 
 const updateCategoryInToDB = async (id: string, payload: Partial<Category>) => {
@@ -151,6 +175,6 @@ export const CategoryService = {
   createCategoryInToDB,
   getAllCategoryFromDB,
   getSingleCategoryByIdFromDB,
-  deleteCategoryFromDB,
+  softDeleteCategoryFromDB,
   updateCategoryInToDB,
 };

@@ -21,7 +21,11 @@ router.patch(
   CategoryController.updateCategory,
 );
 
-router.delete('/:id', auth(UserRole.ADMIN), CategoryController.deleteCategory);
+router.delete(
+  '/:id',
+  auth(UserRole.ADMIN),
+  CategoryController.softDeleteCategory,
+);
 
 router.get('/:id', CategoryController.getSingleCategory);
 

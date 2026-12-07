@@ -53,10 +53,10 @@ const getSingleCategory = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const deleteCategory = catchAsync(async (req: Request, res: Response) => {
+const softDeleteCategory = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
 
-  const result = await CategoryService.deleteCategoryFromDB(id as string);
+  const result = await CategoryService.softDeleteCategoryFromDB(id as string);
 
   sendResponse(res, {
     statusCode: StatusCodes.OK,
@@ -87,6 +87,6 @@ export const CategoryController = {
   createCategory,
   getAllCategory,
   getSingleCategory,
-  deleteCategory,
+  softDeleteCategory,
   updateCategory,
 };
