@@ -11,20 +11,24 @@ router.post(
   PaymentController.createPayment,
 );
 
-router.get(
-  '/review-payment/:reviewId',
-  auth(UserRole.ADMIN),
-  PaymentController.getAllPaymentByReview,
-);
-
-router.get('/:id', auth(UserRole.ADMIN), PaymentController.getSinglePayment);
-
 router.get('/ipn', auth(UserRole.USER), PaymentController.paymentValidation);
 
 router.get(
   '/my-payment',
   auth(UserRole.USER),
   PaymentController.getMyAllPayment,
+);
+
+router.get(
+  '/review-payment/:reviewId',
+  auth(UserRole.ADMIN),
+  PaymentController.getAllPaymentByReview,
+);
+
+router.get(
+  '/:transactionId',
+  auth(UserRole.ADMIN),
+  PaymentController.getSinglePayment,
 );
 
 router.get('/', auth(UserRole.ADMIN), PaymentController.getAllPayment);

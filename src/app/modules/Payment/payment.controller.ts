@@ -5,7 +5,7 @@ import sendResponse from '../../../shared/sendResponse';
 import { PaymentService } from './payment.service';
 
 const createPayment = catchAsync(async (req: Request, res: Response) => {
-  const { reviewId } = req.query;
+  const { reviewId } = req.params;
   const userInfo = req.user;
 
   const result = await PaymentService.createPaymentInToDB(
@@ -33,9 +33,11 @@ const getAllPayment = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getSinglePayment = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const { transactionId } = req.params;
 
-  const result = await PaymentService.getSinglePaymentFromDB(id as string);
+  const result = await PaymentService.getSinglePaymentFromDB(
+    transactionId as string,
+  );
 
   sendResponse(res, {
     statusCode: StatusCodes.OK,

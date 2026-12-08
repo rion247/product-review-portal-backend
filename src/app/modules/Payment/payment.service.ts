@@ -1,4 +1,9 @@
-import { PaymentStatus, UserRole, UserStatus } from '@prisma/client';
+import {
+  PaymentStatus,
+  ReviewStatus,
+  UserRole,
+  UserStatus,
+} from '@prisma/client';
 import { StatusCodes } from 'http-status-codes';
 import type { JwtPayload } from 'jsonwebtoken';
 import prisma from '../../../shared/prisma';
@@ -18,6 +23,7 @@ const createPaymentInToDB = async (reviewId: string, userInfo: JwtPayload) => {
   const reviewData = await prisma.review.findUniqueOrThrow({
     where: {
       id: reviewId,
+      reviewStatus: ReviewStatus.PUBLISHED,
       isDeleted: false,
       isPremium: true,
     },
@@ -39,30 +45,28 @@ const createPaymentInToDB = async (reviewId: string, userInfo: JwtPayload) => {
     amount: reviewData?.price as number,
   };
 
-  const result = await prisma.$transaction(async (transactionClient) => {
-    const createPayment = await transactionClient.payment.create({
-      data: { ...modifiedDataForPayment },
-    });
-
-    const modifiedDataForInitiatePayment: TInitiatePayment = {
-      amount: reviewData?.price as number,
-      transactionId: createPayment?.transactionId,
-      name: userData?.name as TName,
-      email: accountData?.email,
-      address: userData?.address,
-      contactNumber: userData?.contactNumber,
-      product_name: reviewData?.title,
-      product_category: reviewData?.category?.name,
-    };
-
-    const paymentInitiate = await initiatePayment(
-      modifiedDataForInitiatePayment,
-    );
-
-    return paymentInitiate?.GatewayPageURL;
+  const createPayment = await prisma.payment.create({
+    data: { ...modifiedDataForPayment },
   });
 
-  return { paymentURL: result?.GatewayPageURL };
+  if (!createPayment?.transactionId) {
+    throw new APIError(StatusCodes.BAD_REQUEST, 'Payment Failed');
+  }
+
+  const modifiedDataForInitiatePayment: TInitiatePayment = {
+    amount: reviewData?.price as number,
+    transactionId: createPayment?.transactionId,
+    name: userData?.name as TName,
+    email: accountData?.email,
+    address: userData?.address,
+    contactNumber: userData?.contactNumber,
+    product_name: reviewData?.title,
+    product_category: reviewData?.category?.name,
+  };
+
+  const paymentInitiate = await initiatePayment(modifiedDataForInitiatePayment);
+
+  return { paymentURL: paymentInitiate?.GatewayPageURL };
 };
 
 const paymentValidationFromDB = async (query: any) => {
@@ -78,6 +82,8 @@ const paymentValidationFromDB = async (query: any) => {
 
   console.log(response?.tran_id);
 
+  // const response = query;
+
   const updatePaymentData = await prisma.payment.update({
     where: {
       transactionId: response?.tran_id,
@@ -85,7 +91,9 @@ const paymentValidationFromDB = async (query: any) => {
     data: { paymentStatus: PaymentStatus.PAID, paymentGatewayData: response },
   });
 
-  console.log(response?.tran_id, { updatePaymentData });
+  if (updatePaymentData?.paymentStatus !== PaymentStatus.PAID) {
+    throw new APIError(StatusCodes.BAD_REQUEST, 'Payment Failed');
+  }
 
   return {
     message: 'Payment Success',
