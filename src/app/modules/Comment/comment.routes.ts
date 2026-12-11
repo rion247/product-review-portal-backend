@@ -7,12 +7,6 @@ import { CommentValidationSchemas } from './comment.validation';
 
 const router = express.Router();
 
-router.get(
-  '/my-comment',
-  auth(UserRole.USER),
-  CommentController.getMyAllComment,
-);
-
 router.post(
   '/create-comment/:reviewId',
   auth(UserRole.USER),
@@ -20,19 +14,25 @@ router.post(
   CommentController.createComment,
 );
 
+router.get(
+  '/my-comment',
+  auth(UserRole.USER),
+  CommentController.getMyAllComment,
+);
+
 router.patch(
-  '/:reviewId',
+  '/:id',
   auth(UserRole.USER),
   validateRequest(CommentValidationSchemas.commentValidationSchemaForUpdate),
   CommentController.updateComment,
 );
 
-router.delete(
-  '/:reviewId',
-  auth(UserRole.USER),
-  CommentController.deleteComment,
-);
+router.delete('/:id', auth(UserRole.USER), CommentController.deleteComment);
 
-router.get('/:reviewId', CommentController.getAllCommentByReviewId);
+router.get(
+  '/:reviewId',
+  auth(UserRole.ADMIN, UserRole.USER),
+  CommentController.getAllCommentByReviewId,
+);
 
 export const CommentRoutes = router;

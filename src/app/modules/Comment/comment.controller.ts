@@ -26,9 +26,11 @@ const createComment = catchAsync(async (req: Request, res: Response) => {
 const getAllCommentByReviewId = catchAsync(
   async (req: Request, res: Response) => {
     const { reviewId } = req.params;
+    const accountInfo = req.user;
 
     const result = await CommentService.getAllCommentByReviewIdFromDB(
       reviewId as string,
+      accountInfo,
     );
 
     sendResponse(res, {
@@ -54,12 +56,12 @@ const getMyAllComment = catchAsync(async (req: Request, res: Response) => {
 });
 
 const updateComment = catchAsync(async (req: Request, res: Response) => {
-  const { reviewId } = req.params;
+  const { id } = req.params;
   const accountInfo = req.user;
   const updateCommentPayload = req.body;
 
   const result = await CommentService.updateCommentInToDB(
-    reviewId as string,
+    id as string,
     accountInfo,
     updateCommentPayload,
   );

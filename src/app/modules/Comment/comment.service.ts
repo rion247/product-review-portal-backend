@@ -1,4 +1,4 @@
-import { ReviewStatus, UserRole } from '@prisma/client';
+import { PaymentStatus, ReviewStatus, UserRole } from '@prisma/client';
 import { StatusCodes } from 'http-status-codes';
 import type { JwtPayload } from 'jsonwebtoken';
 import prisma from '../../../shared/prisma';
@@ -12,7 +12,6 @@ const createCommentInToDB = async (
   const userData = await prisma.user.findUniqueOrThrow({
     where: {
       email: userInfo?.email,
-      role: UserRole.USER,
       isDeleted: false,
     },
   });
@@ -27,12 +26,31 @@ const createCommentInToDB = async (
 
   if (reviewData?.email === userData?.email) {
     throw new APIError(
-      StatusCodes.UNAUTHORIZED,
+      StatusCodes.FORBIDDEN,
       'Sorry! You are not authorized!!!',
     );
   }
 
   const userId = userData?.id;
+
+  if (reviewData?.isPremium) {
+    const paymentData = await prisma.payment.findUnique({
+      where: {
+        reviewId_userId: {
+          reviewId: reviewData?.id,
+          userId,
+        },
+        paymentStatus: PaymentStatus.PAID,
+      },
+    });
+
+    if (!paymentData) {
+      throw new APIError(
+        StatusCodes.FORBIDDEN,
+        'Sorry! You are not authorized!!!',
+      );
+    }
+  }
 
   const modifiedDataForBackEnd = {
     reviewId: reviewData?.id,
@@ -48,7 +66,10 @@ const createCommentInToDB = async (
   return result;
 };
 
-const getAllCommentByReviewIdFromDB = async (reviewId: string) => {
+const getAllCommentByReviewIdFromDB = async (
+  reviewId: string,
+  userInfo: JwtPayload,
+) => {
   const reviewData = await prisma.review.findUniqueOrThrow({
     where: {
       id: reviewId,
@@ -57,10 +78,35 @@ const getAllCommentByReviewIdFromDB = async (reviewId: string) => {
     },
   });
 
+  if (reviewData?.isPremium && userInfo?.role === UserRole.USER) {
+    const userData = await prisma.user.findUniqueOrThrow({
+      where: {
+        email: userInfo?.email,
+        isDeleted: false,
+      },
+    });
+
+    const paymentData = await prisma.payment.findUnique({
+      where: {
+        reviewId_userId: {
+          reviewId: reviewData?.id,
+          userId: userData?.id,
+        },
+        paymentStatus: PaymentStatus.PAID,
+      },
+    });
+
+    if (!paymentData) {
+      throw new APIError(
+        StatusCodes.FORBIDDEN,
+        'Sorry! You are not authorized!!!',
+      );
+    }
+  }
+
   const result = await prisma.comment.findMany({
     where: { reviewId: reviewData?.id, isDeleted: false },
     include: {
-      review: true,
       reply: {
         include: {
           user: true,
@@ -83,11 +129,6 @@ const getMyAllCommentFromDB = async (userInfo: JwtPayload) => {
 
   const result = await prisma.comment.findMany({
     where: { userId: userData?.id, isDeleted: false },
-    include: {
-      review: true,
-      reply: true,
-      user: true,
-    },
   });
 
   return result;
@@ -101,7 +142,6 @@ const updateCommentInToDB = async (
   const userData = await prisma.user.findUniqueOrThrow({
     where: {
       email: userInfo?.email,
-      role: UserRole.USER,
       isDeleted: false,
     },
   });
@@ -115,7 +155,7 @@ const updateCommentInToDB = async (
 
   if (commentData?.userId !== userData?.id) {
     throw new APIError(
-      StatusCodes.UNAUTHORIZED,
+      StatusCodes.FORBIDDEN,
       'Sorry! You are not authorized!!!',
     );
   }
@@ -134,7 +174,6 @@ const deleteCommentFromDB = async (id: string, userInfo: JwtPayload) => {
   const userData = await prisma.user.findUniqueOrThrow({
     where: {
       email: userInfo?.email,
-      role: UserRole.USER,
       isDeleted: false,
     },
   });
@@ -148,7 +187,7 @@ const deleteCommentFromDB = async (id: string, userInfo: JwtPayload) => {
 
   if (commentData?.userId !== userData?.id) {
     throw new APIError(
-      StatusCodes.UNAUTHORIZED,
+      StatusCodes.FORBIDDEN,
       'Sorry! You are not authorized!!!',
     );
   }
