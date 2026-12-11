@@ -24,6 +24,18 @@ router.post(
   ReviewController.createReview,
 );
 
+router.get(
+  '/admin',
+  auth(UserRole.ADMIN),
+  ReviewController.getAllReviewForAdmin,
+);
+
+router.get(
+  '/my-review',
+  auth(UserRole.ADMIN, UserRole.USER),
+  ReviewController.getMyAllReview,
+);
+
 router.patch(
   '/:id',
   upload.array('files', 3),
@@ -54,12 +66,10 @@ router.delete(
 );
 
 router.get(
-  '/admin',
-  auth(UserRole.ADMIN),
-  ReviewController.getAllReviewForAdmin,
+  '/:id',
+  auth(UserRole.ADMIN, UserRole.USER),
+  ReviewController.getSingleReviewById,
 );
-
-router.get('/:id', ReviewController.getSingleReviewById);
 
 router.get('/', ReviewController.getAllReview);
 

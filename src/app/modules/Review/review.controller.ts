@@ -59,10 +59,35 @@ const getAllReview = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getMyAllReview = catchAsync(async (req: Request, res: Response) => {
+  const filters = pick(req.query, reviewFilterableFields);
+  const options = pick(req.query, ['page', 'limit', 'sortBy', 'sortOrder']);
+
+  const accountInfo = req.user;
+
+  const result = await ReviewService.getMyAllReviewFromDB(
+    filters,
+    options,
+    accountInfo,
+  );
+
+  sendResponse(res, {
+    statusCode: StatusCodes.OK,
+    success: true,
+    message: 'Review fetched successfully!!!',
+    meta: result?.meta,
+    data: result?.data,
+  });
+});
+
 const getSingleReviewById = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
+  const accountInfo = req.user;
 
-  const result = await ReviewService.getSingleReviewByIdFromDB(id as string);
+  const result = await ReviewService.getSingleReviewByIdFromDB(
+    id as string,
+    accountInfo,
+  );
 
   sendResponse(res, {
     statusCode: StatusCodes.OK,
@@ -74,8 +99,12 @@ const getSingleReviewById = catchAsync(async (req: Request, res: Response) => {
 
 const softDeleteReview = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
+  const accountInfo = req.user;
 
-  const result = await ReviewService.softDeleteReviewFromDB(id as string);
+  const result = await ReviewService.softDeleteReviewFromDB(
+    id as string,
+    accountInfo,
+  );
 
   sendResponse(res, {
     statusCode: StatusCodes.OK,
@@ -132,4 +161,5 @@ export const ReviewController = {
   softDeleteReview,
   updateReview,
   changeReviewStatus,
+  getMyAllReview,
 };

@@ -3,6 +3,7 @@ import { AccountRoutes } from '../modules/Account/account.routes';
 import { AdminRoutes } from '../modules/Admin/admin.routes';
 import { AuthRoutes } from '../modules/Auth/auth.routes';
 import { CategoryRoutes } from '../modules/Category/category.routes';
+import { CommentRoutes } from '../modules/Comment/comment.routes';
 import { MetaRoutes } from '../modules/Meta/meta.routes';
 import { PaymentRoutes } from '../modules/Payment/payment.routes';
 import { ReviewRoutes } from '../modules/Review/review.routes';
@@ -19,6 +20,7 @@ const moduleRoutes = [
   { path: '/review', route: ReviewRoutes },
   { path: '/payment', route: PaymentRoutes },
   { path: '/meta', route: MetaRoutes },
+  { path: '/comment', route: CommentRoutes },
 ];
 
 moduleRoutes.forEach((item) => router.use(item.path, item.route));

@@ -14,7 +14,7 @@ const reviewValidationSchemaForCreate = z.object({
       .string('Purchase Source must be a string')
       .nonempty('Purchase Source is required')
       .optional(),
-    price: z.number('Price must be a number').optional(),
+    price: z.number('Price must be a number').positive().optional(),
     categoryId: z
       .string('Category ID must be a string')
       .nonempty('Category ID is required'),
@@ -37,7 +37,7 @@ const reviewValidationSchemaForUpdate = z.object({
         .string('Purchase Source must be a string')
         .nonempty('Purchase Source is required')
         .optional(),
-      price: z.number('Price must be a number').optional(),
+      price: z.number('Price must be a number').positive().optional(),
       categoryId: z
         .string('Category ID must be a string')
         .nonempty('Category ID is required')

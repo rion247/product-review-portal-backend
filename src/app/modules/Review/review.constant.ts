@@ -9,8 +9,4 @@ export const reviewFilterableFields = [
 
 export const reviewSearchAbleFields = ['title'];
 
-export const reviewStatusArray: ReviewStatus[] = [
-  'PENDING',
-  'PUBLISHED',
-  'UNPUBLISHED',
-];
+export const reviewStatusArray: ReviewStatus[] = ['PUBLISHED', 'UNPUBLISHED'];

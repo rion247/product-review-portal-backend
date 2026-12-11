@@ -25,6 +25,7 @@ model Account {
   admin             Admin?
   user              User?
   reviews           Review[]
+  reply             Reply[]
 
   @@map("accounts")
 }
@@ -90,6 +91,8 @@ model User {
   account  Account   @relation(fields: [email], references: [email])
   payment  Payment[]
   comments Comment[]
+  votes    Vote[]
+  replies  Reply[]
 
   @@map("users")
 }
@@ -140,6 +143,7 @@ model Review {
   account  Account   @relation(fields: [email], references: [email])
   payment  Payment[]
   comments Comment[]
+  votes    Vote[]
 
   @@map("reviews")
 }
@@ -150,14 +154,14 @@ enum PaymentStatus {
 }
 
 model Payment {
-  reviewId      String
-  userId        String
-  amount        Float
-  transactionId String       @unique @default(uuid())
-  paymentStatus PaymentStatus @default(UNPAID)
+  reviewId           String
+  userId             String
+  amount             Float
+  transactionId      String        @unique @default(uuid())
+  paymentStatus      PaymentStatus @default(UNPAID)
   paymentGatewayData Json?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
 
   review Review @relation(fields: [reviewId], references: [id])
   user   User   @relation(fields: [userId], references: [id])
@@ -171,11 +175,50 @@ model Comment {
   reviewId  String
   userId    String
   content   String
+  isDeleted Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  review Review  @relation(fields: [reviewId], references: [id])
+  user   User    @relation(fields: [userId], references: [id])
+  reply  Reply[]
+
+  @@map("comments")
+}
+
+model Reply {
+  id           String   @id @default(uuid())
+  commentId    String
+  userId       String
+  replyContent String
+  isDeleted    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  comment   Comment  @relation(fields: [commentId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+  account   Account? @relation(fields: [accountId], references: [id])
+  accountId String?
+
+  @@map("replies")
+}
+
+enum VoteType {
+  UPVOTE
+  DOWNVOTE
+}
+
+model Vote {
+  reviewId String
+  userId   String
+  voteType VoteType
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   review Review @relation(fields: [reviewId], references: [id])
   user   User   @relation(fields: [userId], references: [id])
 
-  @@map("comments")
+  @@id([reviewId, userId])
+  @@map("votes")
 }
